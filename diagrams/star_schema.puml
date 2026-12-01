@@ -1,0 +1,147 @@
+@startuml star_schema_adventureworks
+!define TABLE(x) class x << (T,#FFAAAA) >>
+hide circle
+hide empty members
+skinparam linetype ortho
+
+entity "FACT_SALES" as fact {
+  * sales_fact_id : BIGSERIAL <<PK>>
+  --
+  * date_order_key : INT <<FK>>
+  * date_due_key : INT <<FK>>
+  date_ship_key : INT <<FK>>
+  * customer_key : BIGINT <<FK>>
+  * product_key : BIGINT <<FK>>
+  salesperson_key : BIGINT <<FK>>
+  territory_key : BIGINT <<FK>>
+  promotion_key : BIGINT <<FK>>
+  ship_method_key : BIGINT <<FK>>
+  --
+  sales_order_number : VARCHAR
+  sales_order_line_number : SMALLINT
+  order_qty : INT
+  unit_price : NUMERIC
+  unit_price_discount : NUMERIC
+  line_total : NUMERIC
+  tax_amt : NUMERIC
+  freight : NUMERIC
+  standard_cost : NUMERIC
+  total_product_cost : NUMERIC
+  gross_profit : NUMERIC
+  --
+  src_sales_order_id : INT
+  src_sales_order_detail_id : INT
+  src_modified_date : TIMESTAMP
+  dw_batch_id : INT
+  dw_load_date : TIMESTAMP
+}
+
+entity "DIM_DATE" as dim_date {
+  * date_key : INT <<PK>>
+  --
+  full_date : DATE
+  day_of_month : SMALLINT
+  day_name : VARCHAR
+  day_of_week : SMALLINT
+  is_weekend : BOOLEAN
+  week_of_year : SMALLINT
+  month_number : SMALLINT
+  month_name : VARCHAR
+  quarter_number : SMALLINT
+  year_number : SMALLINT
+  fiscal_year : SMALLINT
+  fiscal_quarter : SMALLINT
+}
+
+entity "DIM_CUSTOMER" as dim_customer {
+  * customer_key : BIGSERIAL <<PK>>
+  --
+  customer_id : INT <<BK>>
+  customer_type : VARCHAR
+  full_name : VARCHAR
+  email : VARCHAR
+  phone : VARCHAR
+  store_name : VARCHAR
+  city : VARCHAR
+  state_province : VARCHAR
+  country_region : VARCHAR
+  postal_code : VARCHAR
+  row_hash : VARCHAR
+  effective_date : DATE
+  end_date : DATE
+  is_current : BOOLEAN
+}
+
+entity "DIM_PRODUCT" as dim_product {
+  * product_key : BIGSERIAL <<PK>>
+  --
+  product_id : INT <<BK>>
+  product_name : VARCHAR
+  product_number : VARCHAR
+  color : VARCHAR
+  size : VARCHAR
+  weight : NUMERIC
+  list_price : NUMERIC
+  standard_cost : NUMERIC
+  subcategory_name : VARCHAR
+  category_name : VARCHAR
+  model_name : VARCHAR
+  is_discontinued : BOOLEAN
+  row_hash : VARCHAR
+  effective_date : DATE
+  end_date : DATE
+  is_current : BOOLEAN
+}
+
+entity "DIM_SALESPERSON" as dim_salesperson {
+  * salesperson_key : BIGSERIAL <<PK>>
+  --
+  salesperson_id : INT <<BK>>
+  full_name : VARCHAR
+  job_title : VARCHAR
+  sales_quota : NUMERIC
+  commission_pct : NUMERIC
+  is_current : BOOLEAN
+}
+
+entity "DIM_TERRITORY" as dim_territory {
+  * territory_key : BIGSERIAL <<PK>>
+  --
+  territory_id : INT <<BK>>
+  territory_name : VARCHAR
+  country_region_code : VARCHAR
+  territory_group : VARCHAR
+}
+
+entity "DIM_PROMOTION" as dim_promotion {
+  * promotion_key : BIGSERIAL <<PK>>
+  --
+  special_offer_id : INT <<BK>>
+  description : VARCHAR
+  discount_pct : NUMERIC
+  offer_type : VARCHAR
+  category : VARCHAR
+  start_date : DATE
+  end_date : DATE
+}
+
+entity "DIM_SHIP_METHOD" as dim_ship {
+  * ship_method_key : BIGSERIAL <<PK>>
+  --
+  ship_method_id : INT <<BK>>
+  method_name : VARCHAR
+  ship_base : NUMERIC
+  ship_rate : NUMERIC
+}
+
+fact }o--|| dim_date        : date_order_key
+fact }o--|| dim_date        : date_due_key
+fact }o--|| dim_date        : date_ship_key
+fact }o--|| dim_customer     : customer_key
+fact }o--|| dim_product      : product_key
+fact }o--|| dim_salesperson    : salesperson_key
+fact }o--|| dim_territory     : territory_key
+fact }o--|| dim_promotion     : promotion_key
+fact }o--|| dim_ship        : ship_method_key
+
+@enduml
